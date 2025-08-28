@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Twitter Home — Clone</title>
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.3.0/fonts/remixicon.css" rel="stylesheet"/>
+  <style>
+    :root{
+      --bg: #000;
+      --card: #0a0a0a;
+      --text: #e6e6e6;
+      --muted: #9aa0a6;
+      --line: #1f2937;
+      --brand: #1d9bf0; /* Twitter blue */
+      --good: #00ba7c;
+      --warn: #f91880;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+      font-family:"Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+
+    /* Layout */
+    .app{
+      max-width: 1280px;
+      margin: 0 auto;
+      display:grid;
+      grid-template-columns: 270px 1fr 380px;
+      gap:0;
+      min-height:100dvh;
+      border-left:1px solid var(--line);
+      border-right:1px solid var(--line);
+    }
+
+    /* Sidebar */
+    .sidebar{
+      padding:12px 16px;
+      position:sticky; top:0; height:100dvh;
+      display:flex; flex-direction:column; gap:8px;
+    }
+    .logo{
+      display:flex; align-items:center; gap:10px; padding:8px 12px; border-radius:999px; width:max-content;
+    }
+    .logo i{font-size:26px; color: var(--brand)}
+    .nav a{
+      display:flex; align-items:center; gap:14px; padding:10px 14px; border-radius:999px; color:var(--text); text-decoration:none; font-weight:600; font-size:18px;
+    }
+    .nav a:hover{background:#0b1115}
+    .nav i{font-size:24px}
+    .tweet-btn{
+      margin-top:8px; background:var(--brand); color:#000; font-weight:800; border:none; padding:14px 20px; border-radius:999px; cursor:pointer; font-size:17px;
+    }
+    .profile-mini{margin-top:auto; display:flex; align-items:center; gap:10px; padding:10px; border-radius:12px; cursor:pointer}
+    .profile-mini:hover{background:#0b1115}
+    .avatar{width:40px; height:40px; border-radius:50%; object-fit:cover}
+    .name{font-weight:700}
+    .handle{color:var(--muted); font-size:14px}
+
+    /* Timeline */
+    .timeline{border-left:1px solid var(--line); border-right:1px solid var(--line)}
+    .tl-header{position:sticky; top:0; backdrop-filter: blur(6px); background:rgba(0,0,0,.6); border-bottom:1px solid var(--line);}
+    .tl-header .row{display:flex; align-items:center; justify-content:space-between; padding:12px 16px}
+    .tabs{display:flex}
+    .tabs button{flex:1; background:transparent; border:none; color:var(--muted); font-weight:600; padding:14px 16px; cursor:pointer}
+    .tabs button.active{color:var(--text); border-bottom:3px solid var(--brand)}
+
+    .composer{display:flex; gap:12px; padding:12px 16px; border-bottom:1px solid var(--line)}
+    .composer textarea{flex:1; background:transparent; color:var(--text); border:none; resize:none; min-height:60px; font-size:18px; outline:none}
+    .composer .actions{display:flex; align-items:center; gap:10px}
+    .composer .actions i{color:var(--brand)}
+    .composer .send{margin-left:auto; background:var(--brand); color:#000; font-weight:700; border:none; border-radius:999px; padding:10px 16px; cursor:pointer}
+
+    .tweet{
+      display:grid; grid-template-columns:48px 1fr; gap:12px; padding:12px 16px; border-bottom:1px solid var(--line);
+    }
+    .tweet .meta{display:flex; align-items:center; gap:8px; font-size:14px}
+    .tweet .meta .dot{width:3px; height:3px; background:var(--muted); border-radius:50%}
+    .tweet .text{font-size:15px; line-height:1.5}
+    .tweet .media{margin-top:10px; overflow:hidden; border:1px solid #111; border-radius:16px; background:#000}
+    .tweet .media img{display:block; width:100%; height:auto}
+    .tweet .bar{display:flex; align-items:center; justify-content:space-between; margin-top:8px; color:var(--muted)}
+    .tweet .bar .btn{display:flex; align-items:center; gap:8px; padding:8px; border-radius:999px; cursor:pointer}
+    .tweet .bar .btn:hover{background:#0b1115}
+
+    /* Right column */
+    .right{padding:12px 16px; position:sticky; top:0; height:100dvh; overflow:auto}
+    .search{position:sticky; top:0; background:var(--bg); padding-bottom:12px}
+    .search input{width:100%; padding:12px 16px; border-radius:999px; border:1px solid var(--line); background:#0b1115; color:var(--text)}
+    .card{background:#0b1115; border:1px solid var(--line); border-radius:16px; overflow:hidden}
+    .card h3{margin:0; padding:12px 16px; font-size:20px}
+    .list{display:flex; flex-direction:column}
+    .list .item{padding:12px 16px; border-top:1px solid #0f1720}
+    .gentle{color:var(--muted); font-size:13px}
+    .follow{
+      display:flex; align-items:center; justify-content:space-between; gap:12px
+    }
+    .follow .info{display:flex; align-items:center; gap:10px}
+    .follow .btn{background:#e6e6e6; color:#000; padding:8px 12px; border:none; border-radius:999px; font-weight:700; cursor:pointer}
+
+    /* Floating compose for mobile */
+    .fab{display:none; position:fixed; right:16px; bottom:16px; width:56px; height:56px; border-radius:50%; background:var(--brand); color:#000; border:none; font-size:24px; box-shadow:0 10px 30px rgba(0,0,0,.4); cursor:pointer}
+
+    /* Responsive */
+    @media (max-width: 1200px){
+      .app{grid-template-columns: 80px 1fr 360px}
+      .nav a span{display:none}
+      .profile-mini .name, .profile-mini .handle{display:none}
+      .logo span{display:none}
+    }
+    @media (max-width: 1024px){
+      .app{grid-template-columns: 80px 1fr}
+      .right{display:none}
+    }
+    @media (max-width: 640px){
+      .app{grid-template-columns:1fr}
+      .sidebar{display:none}
+      .fab{display:inline-grid; place-items:center}
+      .timeline{border-left:none; border-right:none}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- LEFT: Sidebar -->
+    <aside class="sidebar">
+      <a class="logo" href="#" aria-label="Home">
+        <i class="ri-twitter-fill" aria-hidden="true"></i>
+        <span style="font-weight:800">Home</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#"><i class="ri-home-5-line"></i><span>Home</span></a>
+        <a href="#"><i class="ri-hashtag"></i><span>Explore</span></a>
+        <a href="#"><i class="ri-notification-3-line"></i><span>Notifications</span></a>
+        <a href="#"><i class="ri-mail-line"></i><span>Messages</span></a>
+        <a href="#"><i class="ri-bookmark-line"></i><span>Bookmarks</span></a>
+        <a href="#"><i class="ri-user-line"></i><span>Profile</span></a>
+        <a href="#"><i class="ri-more-line"></i><span>More</span></a>
+      </nav>
+      <button class="tweet-btn">Post</button>
+
+      <div class="profile-mini">
+        <img class="avatar" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=200&auto=format&fit=facearea&facepad=2&h=200" alt="Your avatar"/>
+        <div>
+          <div class="name">Your Name</div>
+          <div class="handle">@username</div>
+        </div>
+        <i class="ri-more-fill" style="margin-left:auto"></i>
+      </div>
+    </aside>
+
+    <!-- MIDDLE: Timeline -->
+    <main class="timeline" role="main">
+      <header class="tl-header">
+        <div class="row">
+          <strong>Home</strong>
+          <i class="ri-sparkling-2-line" aria-hidden="true"></i>
+        </div>
+        <div class="tabs" role="tablist">
+          <button class="active" role="tab" aria-selected="true">For you</button>
+          <button role="tab" aria-selected="false">Following</button>
+        </div>
+      </header>
+
+      <section class="composer" aria-label="Compose new post">
+        <img class="avatar" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=200&auto=format&fit=facearea&facepad=2&h=200" alt="Your avatar"/>
+        <textarea placeholder="What is happening?!" aria-label="Post text"></textarea>
+        <div class="actions">
+          <i class="ri-image-2-line" aria-hidden="true"></i>
+          <i class="ri-bar-chart-2-line" aria-hidden="true"></i>
+          <i class="ri-emotion-line" aria-hidden="true"></i>
+          <i class="ri-calendar-event-line" aria-hidden="true"></i>
+          <button class="send">Post</button>
+        </div>
+      </section>
+
+      <!-- Tweet 1 -->
+      <article class="tweet" aria-label="Post">
+        <img class="avatar" src="https://images.unsplash.com/photo-1502685104226-ee32379fefbe?q=80&w=200&auto=format&fit=facearea&facepad=2&h=200" alt="Profile avatar"/>
+        <div>
+          <div class="meta"><strong>Alex Johnson</strong><span class="gentle">@alexj • 3h</span></div>
+          <div class="text">Building a clean Twitter home clone with just HTML + CSS. No JS needed for layout 👇</div>
+          <div class="media">
+            <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=1200&auto=format&fit=crop" alt="Team working on laptops"/>
+          </div>
+          <div class="bar" role="group" aria-label="Post actions">
+            <div class="btn"><i class="ri-chat-3-line"></i><span class="gentle">123</span></div>
+            <div class="btn"><i class="ri-repeat-2-line"></i><span class="gentle">58</span></div>
+            <div class="btn"><i class="ri-heart-3-line"></i><span class="gentle">1,024</span></div>
+            <div class="btn"><i class="ri-bar-chart-box-line"></i><span class="gentle">29K</span></div>
+            <div class="btn"><i class="ri-share-forward-line"></i></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Tweet 2 -->
+      <article class="tweet" aria-label="Post">
+        <img class="avatar" src="https://images.unsplash.com/photo-1547425260-76bcadfb4f2c?q=80&w=200&auto=format&fit=facearea&facepad=2&h=200" alt="Profile avatar"/>
+        <div>
+          <div class="meta"><strong>Design Daily</strong><span class="gentle">@designdaily • 6h</span></div>
+          <div class="text">Tip: consistent spacing and a clear visual hierarchy make any interface feel instantly more professional.</div>
+          <div class="bar" role="group" aria-label="Post actions">
+            <div class="btn"><i class="ri-chat-3-line"></i><span class="gentle">54</span></div>
+            <div class="btn"><i class="ri-repeat-2-line"></i><span class="gentle">21</span></div>
+            <div class="btn"><i class="ri-heart-3-line"></i><span class="gentle">402</span></div>
+            <div class="btn"><i class="ri-bar-chart-box-line"></i><span class="gentle">8,414</span></div>
+            <div class="btn"><i class="ri-share-forward-line"></i></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Tweet 3 with 2:1 image -->
+      <article class="tweet" aria-label="Post">
+        <img class="avatar" src="https://images.unsplash.com/photo-1527980965255-d3b416303d12?q=80&w=200&auto=format&fit=facearea&facepad=2&h=200" alt="Profile avatar"/>
+        <div>
+          <div class="meta"><strong>Code & Coffee</strong><span class="gentle">@codecafe • 9h</span></div>
+          <div class="text">Morning vibes ☕️ + clean CSS grid.
+          </div>
+          <div class="media">
+            <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?q=80&w=1200&auto=format&fit=crop" alt="Coffee and laptop"/>
+          </div>
+          <div class="bar" role="group" aria-label="Post actions">
+            <div class="btn"><i class="ri-chat-3-line"></i><span class="gentle">12</span></div>
+            <div class="btn"><i class="ri-repeat-2-line"></i><span class="gentle">7</span></div>
+            <div class="btn"><i class="ri-heart-3-line"></i><span class="gentle">216</span></div>
+            <div class="btn"><i class="ri-bar-chart-box-line"></i><span class="gentle">5,002</span></div>
+            <div class="btn"><i class="ri-share-forward-line"></i></div>
+          </div>
+        </div>
+      </article>
+
+      <button class="fab" aria-label="Compose"><i class="ri-quill-pen-line"></i></button>
+    </main>
+
+    <!-- RIGHT: Explore/Trends -->
+    <aside class="right">
+      <div class="search">
+        <input type="search" placeholder="Search" aria-label="Search" />
+      </div>
+
+      <div class="card" style="margin-bottom:12px">
+        <h3>Trends for you</h3>
+        <div class="list">
+          <div class="item">
+            <div class="gentle">Trending in Design</div>
+            <div>#UIDesign</div>
+            <div class="gentle">12.8K posts</div>
+          </div>
+          <div class="item">
+            <div class="gentle">Trending in Tech</div>
+            <div>#100DaysOfCode</div>
+            <div class="gentle">85.4K posts</div>
+          </div>
+          <div class="item">
+            <div class="gentle">Trending</div>
+            <div>#CSS</div>
+            <div class="gentle">23.1K posts</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Who to follow</h3>
+        <div class="list">
+          <div class="item follow">
+            <div class="info">
+              <img class="avatar" src="https://images.unsplash.com/photo-1547425260-76bcadfb4f2c?q=80&w=200&auto=format&fit=facearea&facepad=2&h=200" alt="Avatar"/>
+              <div>
+                <div class="name">Frontend Mentor</div>
+                <div class="handle">@frontendmentor</div>
+              </div>
+            </div>
+            <button class="btn">Follow</button>
+          </div>
+          <div class="item follow">
+            <div class="info">
+              <img class="avatar" src="https://images.unsplash.com/photo-1527980965255-d3b416303d12?q=80&w=200&auto=format&fit=facearea&facepad=2&h=200" alt="Avatar"/>
+              <div>
+                <div class="name">CSS Tricks</div>
+                <div class="handle">@css</div>
+              </div>
+            </div>
+            <button class="btn">Follow</button>
+          </div>
+          <div class="item follow">
+            <div class="info">
+              <img class="avatar" src="https://images.unsplash.com/photo-1502685104226-ee32379fefbe?q=80&w=200&auto=format&fit=facearea&facepad=2&h=200" alt="Avatar"/>
+              <div>
+                <div class="name">JavaScript Daily</div>
+                <div class="handle">@jsdaily</div>
+              </div>
+            </div>
+            <button class="btn">Follow</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>
